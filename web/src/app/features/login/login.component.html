@@ -1,0 +1,41 @@
+<main class="login-shell">
+	<section class="login-panel">
+		<div>
+			<p class="eyebrow">FlowTrack</p>
+			<h1>Workflow Automation & Approval System</h1>
+			<p class="subtitle">Sign in to create requests, manage approval flows, and keep decisions traceable.</p>
+		</div>
+
+		<form [formGroup]="form" (ngSubmit)="submit()" class="card grid">
+			<label>Email
+				<input type="email" formControlName="email" autocomplete="email">
+				@if (showError('email')) {
+				@if (form.controls.email.hasError('required')) {
+				<span class="field-error">Email is required.</span>
+				} @else if (form.controls.email.hasError('email')) {
+				<span class="field-error">Enter a valid email address.</span>
+				}
+				}
+			</label>
+			<label>Password
+				<input type="password" formControlName="password" autocomplete="current-password">
+				@if (showError('password')) {
+				@if (form.controls.password.hasError('required')) {
+				<span class="field-error">Password is required.</span>
+				} @else if (form.controls.password.hasError('minlength')) {
+				<span class="field-error">Password must be at least 8 characters.</span>
+				}
+				}
+			</label>
+			<button class="forgot-link" type="button" [disabled]="resetLoading()" (click)="forgotPassword()">
+				{{ resetLoading() ? 'Opening reset password...' : 'Forgot password?' }}
+			</button>
+			@if (error()) {
+			<p class="error">{{ error() }}</p>
+			}
+			<button type="submit" [disabled]="form.invalid || loading()">
+				{{ loading() ? 'Signing in...' : 'Sign in' }}
+			</button>
+		</form>
+	</section>
+</main>

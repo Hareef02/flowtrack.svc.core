@@ -1,0 +1,30 @@
+<section class="card notifications">
+  <div class="head">
+    <div>
+      <h2>Notifications</h2>
+      <p>{{ unreadCount }} unread - {{ notifications.length }} total</p>
+    </div>
+    <div class="head-actions">
+      <span>{{ notifications.length }}</span>
+      <button type="button" class="secondary" (click)="toggleOpen()">
+        {{ isOpen ? 'Hide' : 'Show' }}
+      </button>
+    </div>
+  </div>
+
+  @if (isOpen) {
+    @for (notification of notifications; track notification.id) {
+      <article class="notification" [class.unread]="!notification.readAt">
+        <div>
+          <strong>{{ notification.subject }}</strong>
+          <button type="button" class="secondary compact" [disabled]="!!notification.readAt" (click)="markRead.emit(notification.id)">
+            {{ notification.readAt ? 'Read' : 'Mark read' }}
+          </button>
+        </div>
+        <div class="body" [innerHTML]="notification.body"></div>
+      </article>
+    } @empty {
+      <p class="empty">No notifications yet.</p>
+    }
+  }
+</section>

@@ -1,0 +1,38 @@
+<section class="card grid">
+  <div>
+    <h2>Workflow</h2>
+    <p>Create ordered approval steps by role.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="grid">
+    <label>Name
+      <input formControlName="name">
+    </label>
+    <label>Description
+      <textarea formControlName="description" rows="3"></textarea>
+    </label>
+
+    <div class="steps" formArrayName="steps">
+      @for (step of steps.controls; track $index) {
+        <div class="step" [formGroupName]="$index">
+          <label>Step name
+            <input formControlName="name">
+          </label>
+          <label>Role
+            <select formControlName="approverRole">
+              @for (role of roles; track role) {
+                <option [value]="role">{{ role }}</option>
+              }
+            </select>
+          </label>
+          <button type="button" class="secondary" (click)="removeStep($index)" [disabled]="steps.length === 1">Remove</button>
+        </div>
+      }
+    </div>
+
+    <div class="actions">
+      <button type="button" class="secondary" (click)="addStep()">Add step</button>
+      <button type="submit" [disabled]="form.invalid">Save workflow</button>
+    </div>
+  </form>
+</section>

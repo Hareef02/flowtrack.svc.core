@@ -1,0 +1,15 @@
+https://myaccount.google.com/security
+	Enable 2-Step Verification.
+https://myaccount.google.com/apppasswords
+	Create app password with name:
+		FlowTrack
+SMTP_PASS=abcdefghijklmnop
+
+npm run db:setup
+npm run build
+npm run web:build
+npm run start
+
+vwwm cnvv zbup agim
+
+- Password --password123

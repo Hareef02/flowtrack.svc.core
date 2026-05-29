@@ -1,0 +1,59 @@
+.scroll-top {
+	--scroll-progress: 0%;
+	align-items: center;
+	background:
+		linear-gradient(#fff, #fff) padding-box,
+		conic-gradient(var(--ok) var(--scroll-progress), #d7dbe1 0) border-box;
+	border: 3px solid transparent;
+	border-radius: 50%;
+	bottom: 28px;
+	box-shadow: 0 10px 28px rgba(25, 33, 44, .16);
+	color: #9bd248;
+	display: inline-flex;
+	height: 70px;
+	justify-content: center;
+	min-height: 70px;
+	padding: 0;
+	position: fixed;
+	right: 28px;
+	transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease;
+	width: 70px;
+	z-index: 30;
+}
+
+.scroll-top::before {
+	background: #fff;
+	border-radius: 50%;
+	content: "";
+	inset: 3px;
+	position: absolute;
+}
+
+.scroll-top span {
+	font-size: 38px;
+	font-weight: 600;
+	line-height: 1;
+	position: relative;
+	transform: translateY(-3px);
+}
+
+.scroll-top:hover,
+.scroll-top:focus-visible {
+	box-shadow: 0 14px 34px rgba(25, 33, 44, .22);
+	outline: none;
+	transform: translateY(-2px);
+}
+
+@media (max-width: 760px) {
+	.scroll-top {
+		bottom: 18px;
+		height: 58px;
+		min-height: 58px;
+		right: 18px;
+		width: 58px;
+	}
+
+	.scroll-top span {
+		font-size: 32px;
+	}
+}

@@ -1,0 +1,37 @@
+<section class="card grid">
+  <div>
+    <h2>Approvals</h2>
+    <p>Requests currently assigned to your role.</p>
+  </div>
+
+  @if (!requests.length) {
+    <p class="empty">No approvals waiting.</p>
+  }
+
+  @for (request of requests; track request.id) {
+    <article class="approval">
+      <div class="approval-head">
+        <strong>{{ request.title }}</strong>
+        <span>{{ request.workflowName }} - step {{ request.currentStepOrder }}</span>
+      </div>
+
+      <dl class="request-summary">
+        <div>
+          <dt>Requester</dt>
+          <dd>{{ request.requesterName }}</dd>
+        </div>
+        <div>
+          <dt>Reason / details</dt>
+          <dd class="rich-details" [innerHTML]="requestDetails(request)"></dd>
+        </div>
+      </dl>
+
+      <textarea [(ngModel)]="comments" rows="2" placeholder="Comments"></textarea>
+      <div class="actions">
+        <button type="button" (click)="approve(request.id)">Approve</button>
+        <button type="button" class="secondary" (click)="sendBack(request.id)">Send back</button>
+        <button type="button" class="danger" (click)="reject(request.id)">Reject</button>
+      </div>
+    </article>
+  }
+</section>

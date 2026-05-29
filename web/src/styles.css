@@ -1,0 +1,189 @@
+:root {
+  color-scheme: light;
+  --ink: #19212c;
+  --muted: #657083;
+  --line: #d9e0ea;
+  --panel: #ffffff;
+  --soft: #f4f7fb;
+  --brand: #216f64;
+  --brand-strong: #174f48;
+  --accent: #b64f2f;
+  --warn: #b42318;
+  --ok: #067647;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--soft);
+  color: var(--ink);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  align-items: center;
+  background: var(--brand);
+  border: 0;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+}
+
+button.secondary {
+  background: #e8eef5;
+  color: var(--ink);
+}
+
+button.danger {
+  background: var(--warn);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 40px;
+  padding: 9px 10px;
+  width: 100%;
+}
+
+label {
+  color: var(--muted);
+  display: grid;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 6px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 18px;
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pill {
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 9px;
+}
+
+.pill.Pending,
+.pill.Submitted,
+.pill.SentBack {
+  background: #fff2d6;
+  color: #8a4b00;
+}
+
+.pill.Approved {
+  background: #dff7eb;
+  color: var(--ok);
+}
+
+.pill.Rejected {
+  background: #ffe4e0;
+  color: var(--warn);
+}
+
+.error {
+  color: var(--warn);
+  font-weight: 700;
+}
+
+.rich-details {
+  color: var(--ink);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.rich-details :first-child {
+  margin-top: 0;
+}
+
+.rich-details :last-child {
+  margin-bottom: 0;
+}
+
+.rich-details img {
+  border-radius: 6px;
+  display: block;
+  height: auto;
+  margin: 8px 0;
+  max-width: 100%;
+}
+
+.rich-details blockquote {
+  border-left: 4px solid var(--brand);
+  color: var(--muted);
+  margin: 8px 0;
+  padding-left: 12px;
+}
+
+.rich-details pre {
+  background: #111827;
+  border-radius: 6px;
+  color: #f8fafc;
+  overflow: auto;
+  padding: 10px;
+}
+
+@media (max-width: 760px) {
+  th:nth-child(3),
+  td:nth-child(3) {
+    display: none;
+  }
+}

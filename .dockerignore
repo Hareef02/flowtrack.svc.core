@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+**/.angular
+**/.git
+**/.gitignore
+**/.env
+**/npm-debug.log
+large-test.json
+backend

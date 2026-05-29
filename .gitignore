@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.angular/
+
+web/node_modules/
+web/dist/
+web/.angular/
+
+.env
+.env.example
+
+npm-debug.log*

@@ -1,0 +1,157 @@
+<section class="create-user">
+  <form [formGroup]="form" (ngSubmit)="submit()" class="create-form">
+    <header class="create-head">
+      <h2>Create User</h2>
+      <p>Use Create User to set up user information to access the system</p>
+    </header>
+
+    <div class="section-title">
+      <h3>User details</h3>
+    </div>
+
+	<div class="form-grid">
+
+		<label>
+		  <span class="label-text">First name <span class="required">*</span></span>
+	  
+		  <input
+			formControlName="firstName"
+			autocomplete="given-name"
+			placeholder="First Name"
+		  >
+	  
+		  @if (showError('firstName')) {
+			<span class="field-error">
+			  First name is required.
+			</span>
+		  }
+		</label>
+	  
+		<label>
+		  <span class="label-text">Email <span class="required">*</span></span>
+	  
+		  <input
+			formControlName="email"
+			type="email"
+			autocomplete="email"
+			placeholder="E-mail"
+		  >
+	  
+		  @if (showError('email')) {
+	  
+			@if (form.controls.email.hasError('required')) {
+			  <span class="field-error">
+				Email is required.
+			  </span>
+			}
+	  
+			@else if (form.controls.email.hasError('email')) {
+			  <span class="field-error">
+				Enter a valid email address.
+			  </span>
+			}
+		  }
+		</label>
+	  
+		<label>
+		  <span class="label-text">Last name <span class="required">*</span></span>
+	  
+		  <input
+			formControlName="lastName"
+			autocomplete="family-name"
+			placeholder="Last Name"
+		  >
+	  
+		  @if (showError('lastName')) {
+			<span class="field-error">
+			  Last name is required.
+			</span>
+		  }
+		</label>
+	  
+		<label>
+		  <span class="label-text">Password <span class="required">*</span></span>
+	  
+		  <input
+			formControlName="password"
+			type="password"
+			autocomplete="new-password"
+			placeholder="Password"
+		  >
+	  
+		  @if (showError('password')) {
+	  
+			@if (form.controls.password.hasError('required')) {
+			  <span class="field-error">
+				Password is required.
+			  </span>
+			}
+	  
+			@else if (form.controls.password.hasError('minlength')) {
+			  <span class="field-error">
+				Password must be at least 8 characters.
+			  </span>
+			}
+		  }
+		</label>
+	  
+		<label>
+		  <span class="label-text">Description</span>
+	  
+		  <input
+			formControlName="description"
+			placeholder="User Description"
+		  >
+		</label>
+	  
+		<label>
+		  <span class="label-text">Confirm password <span class="required">*</span></span>
+	  
+		  <input
+			formControlName="confirmPassword"
+			type="password"
+			autocomplete="new-password"
+			placeholder="Confirm Password"
+		  >
+	  
+		  @if (showError('confirmPassword')) {
+			<span class="field-error">
+			  Confirm password is required.
+			</span>
+		  }
+	  
+		  @else if (showPasswordMismatch()) {
+			<span class="field-error">
+			  Passwords do not match.
+			</span>
+		  }
+		</label>
+	  
+		<label>
+		  <span class="label-text">Role <span class="required">*</span></span>
+	  
+		  <select formControlName="role">
+	  
+			@for (role of roles; track role) {
+			  <option [value]="role">
+				{{ role }}
+			  </option>
+			}
+	  
+		  </select>
+	  
+		  @if (showError('role')) {
+			<span class="field-error">
+			  Role is required.
+			</span>
+		  }
+		</label>
+	  
+	  </div>
+
+    <div class="actions">
+      <button type="submit" [disabled]="form.invalid">Create User</button>
+      <button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+    </div>
+  </form>
+</section>

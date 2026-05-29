@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: flowtrack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - flowtrack-db:/var/lib/postgresql/data
+
+  flowtrack.svc.core:
+    build:
+      context: .
+      dockerfile: flowtrack.svc.core.dockerfile
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:postgres@db:5432/flowtrack
+      JWT_SECRET: replace-with-a-long-random-secret
+      JWT_EXPIRES_IN: 8h
+      CORS_ORIGIN: http://localhost:8080
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_SECURE: "false"
+      SMTP_USER: your-email@gmail.com
+      SMTP_PASS: your-app-password
+      SMTP_FROM: FlowTrack <your-email@gmail.com>
+    ports:
+      - "4000:4000"
+    depends_on:
+      - db
+
+  web:
+    build:
+      context: .
+      dockerfile: web/flowtrack.web.dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - flowtrack.svc.core
+
+volumes:
+  flowtrack-db:

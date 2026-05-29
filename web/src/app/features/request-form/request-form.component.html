@@ -1,0 +1,37 @@
+<section class="card grid">
+	<div>
+		<h2>{{ isEditing ? 'Edit request' : 'Request' }}</h2>
+		<p>{{ isEditing ? 'Update the sent-back request and submit it again.' : 'Start a request from an active
+			workflow.' }}</p>
+	</div>
+
+	<form [formGroup]="form" (ngSubmit)="submit(true)" class="grid">
+		<label>Workflow
+			<select formControlName="workflowId">
+				<option value="">Select workflow</option>
+				@for (workflow of workflows; track workflow.id) {
+				<option [value]="workflow.id">{{ workflow.name }}</option>
+				}
+			</select>
+		</label>
+		<label>Title
+			<input formControlName="title">
+		</label>
+		<div class="field">
+			<span class="field-label">Details</span>
+			<app-details-editor formControlName="details"></app-details-editor>
+		</div>
+		<div class="actions">
+			@if (isEditing) {
+			<button type="button" class="secondary" (click)="cancelEdit()">Cancel</button>
+			<button type="button" class="secondary" [disabled]="form.invalid" (click)="submit(false)">Save
+				changes</button>
+			<button type="submit" [disabled]="form.invalid">Resubmit</button>
+			} @else {
+			<button type="button" class="secondary" [disabled]="form.invalid" (click)="submit(false)">Save
+				draft</button>
+			<button type="submit" [disabled]="form.invalid">Submit</button>
+			}
+		</div>
+	</form>
+</section>

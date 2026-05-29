@@ -1,0 +1,6 @@
+<router-outlet />
+<app-toast />
+<button *ngIf="showScrollTop" type="button" class="scroll-top" aria-label="Back to top"
+	[style.--scroll-progress]="scrollProgress + '%'" (click)="scrollToTop()">
+	<span aria-hidden="true">↑</span>
+</button>

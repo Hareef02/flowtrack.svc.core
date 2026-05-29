@@ -1,0 +1,67 @@
+{
+	"version": "0.2.0",
+	"configurations": [
+		{
+			 "name": "Launch Service",
+			"type": "node",
+			"request": "launch",
+			"runtimeExecutable": "node",
+			"program": "${workspaceFolder}/node_modules/ts-node/dist/bin.js",
+			"args": [
+				"--transpile-only",
+				"src/server.ts"
+			],
+			"cwd": "${workspaceFolder}",
+			"console": "internalConsole",
+			"internalConsoleOptions": "openOnSessionStart",
+			"outputCapture": "std",
+			"skipFiles": [
+				"<node_internals>/**"
+			],
+			"env": {
+				"PORT": "4000",
+				"DATABASE_URL": "postgres://postgres:welcome@localhost:5432/flowtrack",
+				"JWT_SECRET": "replace-with-a-long-random-secret",
+				"JWT_EXPIRES_IN": "8h",
+				"JWT_ISSUER": "flowtrack.svc.core",
+				"JWT_AUDIENCE": "flowtrack-web",
+				"FRONTEND_URL": "http://localhost:4200",
+				"CORS_ORIGIN": "http://localhost:4200",
+				"SMTP_HOST": "smtp.gmail.com",
+				"SMTP_PORT": "587",
+				"SMTP_SECURE": "false",
+				"SMTP_USER": "hareef9347@gmail.com",
+				"SMTP_PASS": "tdwp ivuz iwry kkcn",
+				"SMTP_FROM": "FlowTrack <hareef9347@gmail.com>"
+			}
+		},	
+		{
+			"name": "TypeScript Current File",
+			"type": "node",
+			"request": "launch",
+			"runtimeExecutable": "node",
+			"program": "${workspaceFolder}/node_modules/ts-node/dist/bin.js",
+			"args": [
+				"--transpile-only",
+				"${file}"
+			],
+			"cwd": "${workspaceFolder}",
+			"console": "internalConsole",
+			"internalConsoleOptions": "openOnSessionStart",
+			"outputCapture": "std",
+			"skipFiles": [
+				"<node_internals>/**"
+			],
+			"env": {
+				"PORT": "4000",
+				"DATABASE_URL": "postgres://postgres:postgres@localhost:5432/flowtrack",
+				"JWT_SECRET": "replace-with-a-long-random-secret",
+				"JWT_EXPIRES_IN": "8h",
+				"JWT_ISSUER": "flowtrack.svc.core",
+				"JWT_AUDIENCE": "flowtrack-web",
+				"FRONTEND_URL": "http://localhost:4200",
+				"CORS_ORIGIN": "http://localhost:4200"
+			}
+		}
+	]
+}

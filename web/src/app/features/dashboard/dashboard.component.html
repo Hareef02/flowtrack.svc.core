@@ -1,0 +1,133 @@
+<header class="topbar">
+  <div class="brand">
+    <strong>FlowTrack</strong>
+  </div>
+	<nav class="top-links" aria-label="Account menu">
+		<span class="user-name">{{ user()?.name }}</span>
+		<div class="user-menu">
+			<button type="button" class="avatar-button" aria-label="Account options"
+				[attr.aria-expanded]="userMenuOpen()" (click)="toggleUserMenu()">
+				@if (user()?.avatarUrl) {
+				<img [src]="user()?.avatarUrl || ''" alt="">
+				} @else {
+				<span>{{ userInitials() }}</span>
+				}
+			</button>
+			@if (userMenuOpen()) {
+			<div class="profile-menu">
+				<button type="button" (click)="showProfile()">My Profile</button>
+				<button type="button" (click)="logout()">Logout</button>
+			</div>
+			}
+		</div>
+	</nav>
+</header>
+
+<main class="dashboard">
+	@if (activeSection() !== 'profile') {
+	<section class="hero compact-hero">
+		<div>
+			<p class="eyebrow">Operations dashboard</p>
+			<h1>FlowTrack workspace</h1>
+		</div>
+		<div class="metrics">
+			<article><strong>{{ requests().length }}</strong><span>Total requests</span></article>
+			<article><strong>{{ pendingForMe().length }}</strong><span>Awaiting you</span></article>
+			<article><strong>{{ workflows().length }}</strong><span>Workflows</span></article>
+		</div>
+	</section>
+
+	<nav class="section-nav" aria-label="Workspace sections">
+		<button type="button" [class.active]="activeSection() === 'overview'"
+			(click)="showSection('overview')">Overview</button>
+		@if (user()?.role === 'Admin') {
+		<button type="button" [class.active]="activeSection() === 'workflow'"
+			(click)="showSection('workflow')">Workflow</button>
+		<button type="button" [class.active]="activeSection() === 'users' || activeSection() === 'userCreate'"
+			(click)="showSection('users')">Users</button>
+		}
+		<button type="button" [class.active]="activeSection() === 'requests'"
+			(click)="showSection('requests')">Requests</button>
+		<button type="button" [class.active]="activeSection() === 'approvals'"
+			(click)="showSection('approvals')">Approvals</button>
+		<button type="button" [class.active]="activeSection() === 'notifications'"
+			(click)="showSection('notifications')">Notifications</button>
+	</nav>
+	}
+
+	@if (activeSection() === 'overview') {
+	<section class="overview-grid">
+		<article class="summary-card">
+			<span>Requests</span>
+			<strong>{{ requests().length }}</strong>
+			<p>Track submitted, approved, rejected, and draft requests.</p>
+			<button type="button" class="secondary" (click)="showSection('requests')">Open requests</button>
+		</article>
+		<article class="summary-card">
+			<span>Approvals</span>
+			<strong>{{ pendingForMe().length }}</strong>
+			<p>Review requests currently assigned to your role.</p>
+			<button type="button" class="secondary" (click)="showSection('approvals')">Open approvals</button>
+		</article>
+		<article class="summary-card">
+			<span>Notifications</span>
+			<strong>{{ notifications().length }}</strong>
+			<p>See updates and request activity messages.</p>
+			<button type="button" class="secondary" (click)="showSection('notifications')">Open notifications</button>
+		</article>
+		@if (user()?.role === 'Admin') {
+		<article class="summary-card">
+			<span>Workflow setup</span>
+			<strong>{{ workflows().length }}</strong>
+			<p>Create approval paths and manage workflow steps.</p>
+			<button type="button" class="secondary" (click)="showSection('workflow')">Open workflow</button>
+		</article>
+		}
+	</section>
+	}
+
+	@if (activeSection() === 'profile') {
+	<app-my-profile [user]="user()" (cancelled)="showSection('overview')" />
+	}
+
+	@if (activeSection() === 'workflow' && user()?.role === 'Admin') {
+	<section class="page-panel narrow-panel">
+		<app-workflow-builder (created)="refresh()" />
+	</section>
+	}
+
+	@if (activeSection() === 'users' && user()?.role === 'Admin') {
+	<section class="page-panel">
+		<app-admin-user-list (changed)="refresh()" (createRequested)="showCreateUser()" />
+	</section>
+	}
+
+	@if (activeSection() === 'userCreate' && user()?.role === 'Admin') {
+	<section class="page-panel">
+		<app-admin-user-form (created)="finishCreateUser()" (cancelled)="showSection('users')" />
+	</section>
+	}
+
+	@if (activeSection() === 'requests') {
+	<section class="page-panel request-page">
+		<app-request-form [workflows]="workflows()" [editingRequest]="editingRequest()" (created)="finishRequestEdit()"
+			(cancelled)="editingRequest.set(null)" />
+
+		<app-request-table [requests]="requests()" [workflows]="workflows()" [currentUserId]="user()?.id || ''"
+			[currentUserRole]="user()?.role || 'Employee'" [status]="status()" (statusChange)="setStatus($event)"
+			(workflowChange)="setWorkflow($event)" (editRequest)="editRequest($event)" (deleted)="refresh()" />
+	</section>
+	}
+
+	@if (activeSection() === 'approvals') {
+	<section class="page-panel narrow-panel">
+		<app-approval-board [requests]="pendingForMe()" (changed)="refresh()" />
+	</section>
+	}
+
+	@if (activeSection() === 'notifications') {
+	<section class="page-panel">
+		<app-notifications [notifications]="notifications()" (markRead)="markNotificationRead($event)" />
+	</section>
+	}
+</main>

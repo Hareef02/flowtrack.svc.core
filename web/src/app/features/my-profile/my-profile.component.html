@@ -1,0 +1,55 @@
+<section class="profile-panel">
+	<header class="profile-header">
+		<div>
+			<p>My Profile</p>
+			<h1>{{ user?.name || 'Profile' }}</h1>
+			<span>{{ user?.email }}</span>
+		</div>
+		<img
+			src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='180' viewBox='0 0 280 180'%3E%3Crect width='280' height='180' rx='24' fill='%23eef6f4'/%3E%3Ccircle cx='206' cy='56' r='22' fill='%23d7ebe6'/%3E%3Crect x='48' y='42' width='126' height='18' rx='9' fill='%23216f64' opacity='.85'/%3E%3Crect x='48' y='76' width='184' height='12' rx='6' fill='%2395aaa6' opacity='.55'/%3E%3Crect x='48' y='100' width='154' height='12' rx='6' fill='%2395aaa6' opacity='.4'/%3E%3Ccircle cx='78' cy='139' r='20' fill='%23ffffff'/%3E%3Cpath d='M67 143c2-8 7-12 11-12s9 4 11 12' fill='none' stroke='%23216f64' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='78' cy='124' r='7' fill='none' stroke='%23216f64' stroke-width='5'/%3E%3C/svg%3E"
+			alt=""
+		>
+	</header>
+
+	<div class="profile-content">
+		<aside class="profile-avatar">
+			<div class="profile-image">
+				@if (avatar()) {
+				<img [src]="avatar() || ''" alt="Profile image">
+				} @else {
+				<span>{{ initials() }}</span>
+				}
+			</div>
+			<label class="subtle-button">
+				Change image
+				<input type="file" accept="image/*" (change)="uploadAvatar($event)">
+			</label>
+		</aside>
+
+		<form class="profile-form" [formGroup]="form" (ngSubmit)="saveProfile()">
+			<div class="form-row">
+				<label>
+					First Name
+					<input formControlName="firstName" placeholder="First Name">
+				</label>
+				<label>
+					Last Name
+					<input formControlName="lastName" placeholder="Last Name">
+				</label>
+			</div>
+			<label>
+				Email
+				<input formControlName="email" placeholder="Email">
+			</label>
+			<label>
+				Description
+				<textarea formControlName="description" rows="3" placeholder="Short description"></textarea>
+			</label>
+			<div class="form-actions">
+				<button type="submit" [disabled]="saving()">Save Profile</button>
+				<button type="button" class="secondary" (click)="cancelled.emit()">Cancel</button>
+				<!-- <button type="button" class="link-button" (click)="forgotPassword()">Forgot password?</button> -->
+			</div>
+		</form>
+	</div>
+</section>
