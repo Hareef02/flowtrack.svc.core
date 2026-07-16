@@ -1,8 +1,9 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
+import { environment } from '../../environments/environment';
 import { ApprovalRequest, Notification, RequestActionHistory, RequestStatus, Role, User, Workflow, WorkflowStep } from './models';
 
-const API_URL = 'http://localhost:4000';
+const API_URL = environment.apiUrl;
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {

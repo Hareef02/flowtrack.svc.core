@@ -2,10 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { tap } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { User } from './models';
 import { ToastService } from './toast.service';
 
-const API_URL = 'http://localhost:4000';
+const API_URL = environment.apiUrl;
 const TOKEN_KEY = 'flowtrack_token';
 const USER_KEY = 'flowtrack_user';
 const SESSION_EXPIRES_AT_KEY = 'flowtrack_session_expires_at';
