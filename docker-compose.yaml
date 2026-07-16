@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: flowtrack-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: flowtrack
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: welcome
+    ports:
+      - "5432:5432"
+    volumes:
+      - flowtrack-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d flowtrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  flowtrack.svc.core:
+    build:
+      context: .
+      dockerfile: flowtrack.svc.core.dockerfile
+    container_name: flowtrack-api
+    restart: unless-stopped
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:welcome@db:5432/flowtrack
+      JWT_SECRET: replace-with-a-long-random-secret
+      JWT_EXPIRES_IN: 8h
+      JWT_ISSUER: flowtrack.svc.core
+      JWT_AUDIENCE: flowtrack-web
+      FRONTEND_URL: http://localhost:8080
+      CORS_ORIGIN: http://localhost:8080
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_SECURE: "false"
+      SMTP_USER: hareef9347@gmail.com
+      SMTP_PASS: iuik rimm zmcq azun
+      SMTP_FROM: FlowTrack <hareef9347@gmail.com>
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: web/flowtrack.web.dockerfile
+    container_name: flowtrack-web
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - flowtrack.svc.core
+
+volumes:
+  flowtrack-db:

@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .angular/
+logs/*.log
+!logs/.gitkeep
 
 web/node_modules/
 web/dist/
@@ -10,3 +12,4 @@ web/.angular/
 .env.example
 
 npm-debug.log*
+logs/

@@ -8,7 +8,7 @@ COPY web/package*.json ./
 RUN npm ci
 
 COPY web/ ./
-RUN npm run build
+RUN npm run build:prod
 
 FROM nginx:1.27-alpine
 

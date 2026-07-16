@@ -33,6 +33,16 @@ Default seed users all use password `password123`.
 - `hr@flowtrack.local`
 - `employee@flowtrack.local`
 
+## Docker
+
+Start the API, PostgreSQL, and frontend together:
+
+```bash
+docker compose up --build
+```
+
+The API requires `DATABASE_URL` and `JWT_SECRET`. They are provided in `docker-compose.yaml`; if you run the API image directly with `docker run`, pass those variables with `-e`.
+
 ## Password Reset
 
 The forgot-password flow opens the reset-password screen directly. It creates a short-lived reset token in the database and does not send email.

@@ -1,4 +1,5 @@
 import { pool, query } from '../config/db';
+import { logger } from '../config/logger';
 import { AppError } from '../middleware/errorHandler';
 import { AuthUser, RequestAction, RequestActionHistory, RequestStatus, Role } from '../models/types';
 import { auditService } from './audit.service';
@@ -34,15 +35,18 @@ export class RequestService {
 		const currentRole = status === 'Draft' ? null : firstStep.approver_role;
 
 		const result = await query<{ id: string }>(
-			`INSERT INTO requests (workflow_id, requester_id, title, payload, status, current_step_order, current_approver_role)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       RETURNING id`,
+			`INSERT INTO requests (workflow_id, requester_id, title, payload, status, current_step_order, current_approver_role) VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
 			[input.workflowId, user.id, input.title, input.payload ?? {}, status, currentStep, currentRole]
 		);
 
 		const requestId = result.rows[0].id;
 		await this.recordAction(requestId, user.id, input.submit === false ? 'Created' : 'Submitted', null, status, null, currentStep);
 		await auditService.log(user.id, 'REQUEST_CREATED', 'Request', requestId, { status });
+		logger.info(
+			input.submit === false
+				? `Request created as draft: requestId=${requestId}, title="${input.title}", requester=${user.name} (${user.role})`
+				: `Request submitted: requestId=${requestId}, title="${input.title}", requester=${user.name} (${user.role}), step=${currentStep}, waitingFor=${currentRole}`
+		);
 		return this.getById(requestId, user);
 	}
 
@@ -89,13 +93,12 @@ export class RequestService {
 		const request = await this.getEditableRequest(id, user);
 
 		await query(
-			`UPDATE requests
-       SET title = $1, payload = $2, updated_at = now()
-       WHERE id = $3`,
+			`UPDATE requests SET title = $1, payload = $2, updated_at = now() WHERE id = $3`,
 			[input.title, input.payload ?? request.payload, id]
 		);
 
 		await auditService.log(user.id, 'REQUEST_UPDATED', 'Request', id, { title: input.title });
+		logger.info(`Request updated: requestId=${id}, title="${input.title}", actor=${user.name} (${user.role})`);
 		return this.getById(id, user);
 	}
 
@@ -108,14 +111,13 @@ export class RequestService {
 		}
 
 		await query(
-			`UPDATE requests
-       SET status = 'Pending', current_step_order = $1, current_approver_role = $2, updated_at = now()
-       WHERE id = $3`,
+			`UPDATE requests SET status = 'Pending', current_step_order = $1, current_approver_role = $2, updated_at = now() WHERE id = $3`,
 			[firstStep.step_order, firstStep.approver_role, id]
 		);
 
 		await this.recordAction(id, user.id, 'Submitted', request.status, 'Pending', null, firstStep.step_order);
 		await auditService.log(user.id, 'REQUEST_RESUBMITTED', 'Request', id, { fromStatus: request.status });
+		logger.info(`Request submitted: requestId=${id}, actor=${user.name} (${user.role}), step=${firstStep.step_order}, waitingFor=${firstStep.approver_role}`);
 		return this.getById(id, user);
 	}
 
@@ -170,6 +172,7 @@ export class RequestService {
 			title: deleted.title,
 			status: deleted.status
 		});
+		logger.info(`Request deleted: requestId=${id}, title="${deleted.title}", status=${deleted.status}, actor=${user.name} (${user.role})`);
 	}
 
 	private async transition(id: string, user: AuthUser, action: Extract<RequestAction, 'Approved' | 'Rejected' | 'SentBack'>, comments?: string) {
@@ -212,13 +215,13 @@ export class RequestService {
 			);
 
 			await client.query(
-				`INSERT INTO request_actions (request_id, actor_id, action, from_status, to_status, comments, step_order)
-        			 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+				`INSERT INTO request_actions (request_id, actor_id, action, from_status, to_status, comments, step_order) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 				[id, user.id, action, request.status, nextStatus, comments ?? null, request.current_step_order]
 			);
 
 			await client.query('COMMIT');
 			await auditService.log(user.id, `REQUEST_${action.toUpperCase()}`, 'Request', id, { comments, nextStatus, nextRole });
+			this.logTransition({ request, action, user, nextStatus, nextStep, nextRole, hasComments: Boolean(comments?.trim()) });
 			await this.notifyRequesterIfNeeded(id, user, action, nextStatus, comments);
 			return this.getById(id, user);
 		} catch (error) {
@@ -227,6 +230,31 @@ export class RequestService {
 		} finally {
 			client.release();
 		}
+	}
+
+	private logTransition(input: { request: RequestRow; action: Extract<RequestAction, 'Approved' | 'Rejected' | 'SentBack'>; user: AuthUser; nextStatus: RequestStatus; nextStep: number | null; nextRole: Role | null; hasComments: boolean; }) {
+		const actor = `${input.user.name} (${input.user.role})`;
+		const step = input.request.current_step_order;
+		const commentText = input.hasComments ? ', comments=yes' : ', comments=no';
+
+		if (input.action === 'Approved') {
+			logger.info(`Step approved: requestId=${input.request.id}, step=${step}, approvedBy=${actor}${commentText}`);
+
+			if (input.nextStatus === 'Pending' && input.nextRole) {
+				logger.info(`Request moved to next approval step: requestId=${input.request.id}, nextStep=${input.nextStep}, waitingFor=${input.nextRole}`);
+				return;
+			}
+
+			logger.info(`Request fully approved: requestId=${input.request.id}, finalApprovedBy=${actor}`);
+			return;
+		}
+
+		if (input.action === 'Rejected') {
+			logger.info(`Request rejected: requestId=${input.request.id}, step=${step}, rejectedBy=${actor}${commentText}`);
+			return;
+		}
+
+		logger.info(`Request sent back: requestId=${input.request.id}, step=${step}, sentBackBy=${actor}${commentText}`);
 	}
 
 	private async getById(id: string, user: AuthUser) {
@@ -270,8 +298,7 @@ export class RequestService {
 
 	private async getStep(workflowId: string, order: number) {
 		const result = await query<WorkflowStepRow>(
-			`SELECT step_order, approver_role FROM workflow_steps
-       WHERE workflow_id = $1 AND step_order = $2`,
+			`SELECT step_order, approver_role FROM workflow_steps WHERE workflow_id = $1 AND step_order = $2`,
 			[workflowId, order]
 		);
 		return result.rows[0];
@@ -279,8 +306,7 @@ export class RequestService {
 
 	private async recordAction(requestId: string, actorId: string, action: RequestAction, fromStatus: RequestStatus | null, toStatus: RequestStatus, comments: string | null, stepOrder: number | null) {
 		await query(
-			`INSERT INTO request_actions (request_id, actor_id, action, from_status, to_status, comments, step_order)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+			`INSERT INTO request_actions (request_id, actor_id, action, from_status, to_status, comments, step_order) VALUES ($1, $2, $3, $4, $5, $6, $7)`,
 			[requestId, actorId, action, fromStatus, toStatus, comments, stepOrder]
 		);
 	}
