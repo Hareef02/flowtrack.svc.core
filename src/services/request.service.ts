@@ -11,6 +11,11 @@ interface WorkflowStepRow {
 	approver_role: Role;
 }
 
+interface WorkflowStatusRow {
+	id: string;
+	status: 'Active' | 'Inactive';
+}
+
 interface RequestRow {
 	id: string;
 	workflow_id: string;
@@ -25,6 +30,7 @@ interface RequestRow {
 
 export class RequestService {
 	async create(input: { workflowId: string; title: string; payload?: object; submit?: boolean }, user: AuthUser) {
+		await this.ensureActiveWorkflow(input.workflowId);
 		const firstStep = await this.getStep(input.workflowId, 1);
 		if (!firstStep) {
 			throw new AppError(400, 'Workflow has no approval steps');
@@ -104,6 +110,7 @@ export class RequestService {
 
 	async submit(id: string, user: AuthUser) {
 		const request = await this.getEditableRequest(id, user);
+		await this.ensureActiveWorkflow(request.workflow_id);
 		const firstStep = await this.getStep(request.workflow_id, 1);
 
 		if (!firstStep) {
@@ -302,6 +309,19 @@ export class RequestService {
 			[workflowId, order]
 		);
 		return result.rows[0];
+	}
+
+	private async ensureActiveWorkflow(workflowId: string) {
+		const result = await query<WorkflowStatusRow>('SELECT id, status FROM workflows WHERE id = $1', [workflowId]);
+		const workflow = result.rows[0];
+
+		if (!workflow) {
+			throw new AppError(404, 'Workflow not found');
+		}
+
+		if (workflow.status !== 'Active') {
+			throw new AppError(400, 'Workflow is inactive');
+		}
 	}
 
 	private async recordAction(requestId: string, actorId: string, action: RequestAction, fromStatus: RequestStatus | null, toStatus: RequestStatus, comments: string | null, stepOrder: number | null) {

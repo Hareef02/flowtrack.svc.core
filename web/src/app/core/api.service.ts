@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
-import { ApprovalRequest, Notification, RequestActionHistory, RequestStatus, Role, User, Workflow, WorkflowStep } from './models';
+import { ApprovalRequest, Notification, RequestActionHistory, RequestStatus, Role, User, Workflow, WorkflowHistory, WorkflowStep } from './models';
 
 const API_URL = environment.apiUrl;
 
@@ -15,6 +15,14 @@ export class ApiService {
 
   createWorkflow(input: { name: string; description?: string; steps: WorkflowStep[] }) {
     return this.http.post<Workflow>(`${API_URL}/workflows`, input);
+  }
+
+  updateWorkflowStatus(id: string, status: Workflow['status'], reason?: string) {
+    return this.http.patch<Workflow>(`${API_URL}/workflows/${id}/status`, { status, reason });
+  }
+
+  workflowHistory(id: string) {
+    return this.http.get<WorkflowHistory[]>(`${API_URL}/workflows/${id}/history`);
   }
 
   createUser(input: { name: string; email: string; password: string; role: Role }) {

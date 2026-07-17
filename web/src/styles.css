@@ -134,6 +134,16 @@ th {
   color: var(--ok);
 }
 
+.pill.Active {
+  background: #dff7eb;
+  color: var(--ok);
+}
+
+.pill.Inactive {
+  background: #e8eef5;
+  color: var(--muted);
+}
+
 .pill.Rejected {
   background: #ffe4e0;
   color: var(--warn);

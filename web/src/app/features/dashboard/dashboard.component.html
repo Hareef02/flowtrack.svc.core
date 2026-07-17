@@ -91,8 +91,86 @@
 	}
 
 	@if (activeSection() === 'workflow' && user()?.role === 'Admin') {
-	<section class="page-panel narrow-panel">
+	<section class="page-panel workflow-page">
 		<app-workflow-builder (created)="refresh()" />
+		<section class="card workflow-list">
+			<div class="workflow-list-head">
+				<div>
+					<h2>Created workflows</h2>
+					<p>Confirm saved workflows and review their approval steps.</p>
+				</div>
+				<div class="workflow-list-controls">
+					<strong>{{ workflows().length }}</strong>
+					<label>Rows
+						<select [value]="workflowPageSize()" (change)="setWorkflowPageSize($any($event.target).value)">
+							@for (size of workflowPageSizes; track size) {
+							<option [value]="size">{{ size === 0 ? 'All' : size }}</option>
+							}
+						</select>
+					</label>
+				</div>
+			</div>
+
+			<div class="workflow-cards">
+				@for (workflow of pagedWorkflows(); track workflow.id) {
+				<article class="workflow-card">
+					<div class="workflow-card-main">
+						<div>
+							<div class="workflow-title-row">
+								<h3>{{ workflow.name }}</h3>
+								<span class="pill {{ workflow.status }}">{{ workflow.status }}</span>
+							</div>
+							@if (workflow.description) {
+							<p>{{ workflow.description }}</p>
+							}
+						</div>
+						<div class="workflow-actions">
+							@if (workflow.status === 'Active') {
+							<button type="button" class="secondary compact" (click)="openDeactivateWorkflow(workflow)">Deactivate</button>
+							} @else {
+							<button type="button" class="compact" (click)="setWorkflowStatus(workflow, 'Active')">Activate</button>
+							}
+							<button type="button" class="secondary compact" (click)="openWorkflowHistory(workflow)">History</button>
+						</div>
+					</div>
+
+					<div class="workflow-card-details">
+						<div class="workflow-detail">
+							<span>Status permission</span>
+							<strong>{{ workflow.status === 'Active' ? 'Available for new requests' : 'Hidden from new requests' }}</strong>
+						</div>
+						<div class="workflow-detail">
+							<span>Created</span>
+							<strong>{{ formatDate(workflow.created_at) }}</strong>
+						</div>
+					</div>
+
+					<div class="workflow-step-list">
+						<span>Approval steps</span>
+						<div>
+							@for (step of workflow.steps; track step.id || step.stepOrder || $index) {
+							<small>{{ step.stepOrder || $index + 1 }}. {{ step.name }} - {{ step.approverRole }}</small>
+							}
+						</div>
+					</div>
+				</article>
+				} @empty {
+				<div class="workflow-empty">No workflows created yet.</div>
+				}
+			</div>
+
+			<div class="workflow-pagination">
+				<span>Showing {{ workflowPageStart() }}-{{ workflowPageEnd() }} of {{ workflows().length }}</span>
+				<div class="page-actions">
+					<button type="button" class="secondary compact" [disabled]="workflowPage() === 1 || workflowPageSize() === 0"
+						(click)="previousWorkflowPage()">Previous</button>
+					<span>Page {{ workflowPage() }} of {{ totalWorkflowPages() }}</span>
+					<button type="button" class="secondary compact"
+						[disabled]="workflowPage() === totalWorkflowPages() || workflowPageSize() === 0"
+						(click)="nextWorkflowPage()">Next</button>
+				</div>
+			</div>
+		</section>
 	</section>
 	}
 
@@ -131,3 +209,67 @@
 	</section>
 	}
 </main>
+
+@if (deactivationWorkflow(); as workflow) {
+<div class="modal-backdrop" (click)="closeDeactivateWorkflow()">
+	<section class="workflow-modal" (click)="$event.stopPropagation()">
+		<div>
+			<h2>Deactivate workflow?</h2>
+			<p>{{ workflow.name }} will be hidden from new request creation.</p>
+		</div>
+
+		<label>Reason
+			<textarea rows="4" [value]="deactivationReason()"
+				(input)="deactivationReason.set($any($event.target).value)"
+				placeholder="Write why this workflow is being deactivated"></textarea>
+		</label>
+
+		<div class="modal-actions">
+			<button type="button" class="secondary" (click)="closeDeactivateWorkflow()">Cancel</button>
+			<button type="button" class="danger" [disabled]="!deactivationReason().trim()"
+				(click)="confirmDeactivateWorkflow()">Deactivate</button>
+		</div>
+	</section>
+</div>
+}
+
+@if (historyWorkflow(); as workflow) {
+<div class="modal-backdrop" (click)="closeWorkflowHistory()">
+	<section class="workflow-modal history-modal" (click)="$event.stopPropagation()">
+		<div>
+			<h2>Status history</h2>
+			<p>{{ workflow.name }}</p>
+		</div>
+
+		@if (loadingWorkflowHistory()) {
+		<p>Loading history...</p>
+		} @else {
+		<div class="workflow-history-list">
+			@for (item of workflowHistory(); track item.id) {
+			<article>
+				<div class="history-item-head">
+					<div>
+						<strong>{{ workflowHistoryTitle(item) }}</strong>
+						<span>{{ item.actorName || 'System' }}{{ item.actorRole ? ' - ' + item.actorRole : '' }}</span>
+					</div>
+					@if (item.status) {
+					<span class="pill {{ item.status }}">{{ item.status }}</span>
+					}
+				</div>
+				<time>{{ formatDate(item.createdAt) }}</time>
+				@if (item.reason) {
+				<p><strong>Reason:</strong> {{ item.reason }}</p>
+				}
+			</article>
+			} @empty {
+			<p>No status history found.</p>
+			}
+		</div>
+		}
+
+		<div class="modal-actions">
+			<button type="button" class="secondary" (click)="closeWorkflowHistory()">Close</button>
+		</div>
+	</section>
+</div>
+}

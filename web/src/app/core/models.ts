@@ -1,5 +1,6 @@
 export type Role = 'Admin' | 'Manager' | 'Employee' | 'HR';
 export type RequestStatus = 'Draft' | 'Submitted' | 'Pending' | 'Approved' | 'Rejected' | 'SentBack';
+export type WorkflowStatus = 'Active' | 'Inactive';
 
 export interface User {
   id: string;
@@ -23,9 +24,19 @@ export interface Workflow {
   id: string;
   name: string;
   description?: string;
-  status: string;
+  status: WorkflowStatus;
   created_at?: string;
   steps: WorkflowStep[];
+}
+
+export interface WorkflowHistory {
+  id: string;
+  action: 'WORKFLOW_CREATED' | 'WORKFLOW_STATUS_UPDATED';
+  status: WorkflowStatus | null;
+  reason: string | null;
+  actorName: string | null;
+  actorRole: Role | null;
+  createdAt: string;
 }
 
 export interface ApprovalRequest {

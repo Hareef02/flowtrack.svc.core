@@ -41,6 +41,14 @@ export class RequestFormComponent implements OnChanges {
 		return Boolean(this.editingRequest);
 	}
 
+	get selectableWorkflows() {
+		if (this.editingRequest) {
+			return this.workflows;
+		}
+
+		return this.workflows.filter((workflow) => workflow.status === 'Active');
+	}
+
 	submit(submit: boolean) {
 		if (this.form.invalid) {
 			return;

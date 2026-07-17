@@ -56,6 +56,53 @@ export class WorkflowService {
     return result.rows;
   }
 
+  async updateStatus(id: string, status: 'Active' | 'Inactive', user: AuthUser, reason?: string) {
+    const result = await query<{ id: string; name: string; status: string }>(
+      `UPDATE workflows
+       SET status = $1, updated_at = now()
+       WHERE id = $2
+       RETURNING id, name, status`,
+      [status, id]
+    );
+
+    const workflow = result.rows[0];
+    if (!workflow) {
+      throw new AppError(404, 'Workflow not found');
+    }
+
+    await auditService.log(user.id, 'WORKFLOW_STATUS_UPDATED', 'Workflow', id, {
+      name: workflow.name,
+      status,
+      reason: reason?.trim() || null
+    });
+    return this.getById(id);
+  }
+
+  async history(id: string) {
+    const workflow = await query<{ id: string }>('SELECT id FROM workflows WHERE id = $1', [id]);
+    if (!workflow.rows[0]) {
+      throw new AppError(404, 'Workflow not found');
+    }
+
+    const result = await query(
+      `SELECT a.id, a.action,
+        COALESCE(a.metadata->>'status', CASE WHEN a.action = 'WORKFLOW_CREATED' THEN 'Active' ELSE null END) AS status,
+        a.metadata->>'reason' AS reason,
+        a.created_at AS "createdAt",
+        u.name AS "actorName",
+        u.role AS "actorRole"
+       FROM audit_logs a
+       LEFT JOIN users u ON u.id = a.user_id
+       WHERE a.entity_type = 'Workflow'
+        AND a.entity_id = $1
+        AND a.action IN ('WORKFLOW_CREATED', 'WORKFLOW_STATUS_UPDATED')
+       ORDER BY a.created_at DESC`,
+      [id]
+    );
+
+    return result.rows;
+  }
+
   async getById(id: string) {
     const workflows = await this.list();
     const workflow = workflows.find((item) => item.id === id);
