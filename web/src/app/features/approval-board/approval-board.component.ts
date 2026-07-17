@@ -5,53 +5,98 @@ import { ApprovalRequest } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 
 @Component({
-  selector: 'app-approval-board',
-  standalone: true,
-  imports: [FormsModule],
-  templateUrl: './approval-board.component.html',
-  styleUrl: './approval-board.component.css'
+	selector: 'app-approval-board',
+	standalone: true,
+	imports: [FormsModule],
+	templateUrl: './approval-board.component.html',
+	styleUrl: './approval-board.component.css'
 })
 export class ApprovalBoardComponent {
-  @Input({ required: true }) requests: ApprovalRequest[] = [];
-  @Output() readonly changed = new EventEmitter<void>();
+	@Input({ required: true }) requests: ApprovalRequest[] = [];
+	@Output() readonly changed = new EventEmitter<void>();
 
-  readonly busy = signal(false);
-  comments = '';
+	readonly busy = signal(false);
 
-  constructor(
-    private readonly api: ApiService,
-    private readonly toast: ToastService
-  ) {}
+	comments = '';
 
-  approve(id: string) {
-    this.api.approve(id, this.comments).subscribe({
-      next: () => this.done('Request approved successfully.'),
-      error: (error) => this.toast.error(error.error?.message ?? 'Unable to approve request.')
-    });
-  }
+	loadingRequestId: string | null = null;
+	loadingAction: 'approve' | 'sendBack' | 'reject' | null = null;
 
-  reject(id: string) {
-    this.api.reject(id, this.comments).subscribe({
-      next: () => this.done('Request rejected successfully.'),
-      error: (error) => this.toast.error(error.error?.message ?? 'Unable to reject request.')
-    });
-  }
+	constructor(
+		private readonly api: ApiService,
+		private readonly toast: ToastService
+	) { }
 
-  sendBack(id: string) {
-    this.api.sendBack(id, this.comments).subscribe({
-      next: () => this.done('Request sent back successfully.'),
-      error: (error) => this.toast.error(error.error?.message ?? 'Unable to send back request.')
-    });
-  }
+	approve(id: string) {
+		if (!this.comments.trim()) {
+			this.toast.error('Please enter a reason before approving.');
+			return;
+		}
 
-  requestDetails(request: ApprovalRequest) {
-    const details = request.payload?.details;
-    return typeof details === 'string' && details.trim() ? details : 'No details provided.';
-  }
+		this.loadingRequestId = id;
+		this.loadingAction = 'approve';
 
-  private done(message: string) {
-    this.toast.success(message);
-    this.comments = '';
-    this.changed.emit();
-  }
+		this.api.approve(id, this.comments).subscribe({
+			next: () => this.done('Request approved successfully.'),
+			error: (error) => {
+				this.toast.error(error.error?.message ?? 'Unable to approve request.');
+			},
+			complete: () => this.resetLoading()
+		});
+	}
+
+	reject(id: string) {
+		if (!this.comments.trim()) {
+			this.toast.error('Please enter a reason before rejecting.');
+			return;
+		}
+
+		this.loadingRequestId = id;
+		this.loadingAction = 'reject';
+
+		this.api.reject(id, this.comments).subscribe({
+			next: () => this.done('Request rejected successfully.'),
+			error: (error) => {
+				this.toast.error(error.error?.message ?? 'Unable to reject request.');
+			},
+			complete: () => this.resetLoading()
+		});
+	}
+
+	sendBack(id: string) {
+		if (!this.comments.trim()) {
+			this.toast.error('Please enter a reason before sending back.');
+			return;
+		}
+
+		this.loadingRequestId = id;
+		this.loadingAction = 'sendBack';
+
+		this.api.sendBack(id, this.comments).subscribe({
+			next: () => this.done('Request sent back successfully.'),
+			error: (error) => {
+				this.toast.error(error.error?.message ?? 'Unable to send back request.');
+			},
+			complete: () => this.resetLoading()
+		});
+	}
+
+	requestDetails(request: ApprovalRequest): string {
+		const details = request?.payload?.details;
+
+		return typeof details === 'string' && details.trim().length > 0
+			? details
+			: 'No details provided.';
+	}
+
+	private done(message: string) {
+		this.toast.success(message);
+		this.comments = '';
+		this.changed.emit();
+	}
+
+	private resetLoading() {
+		this.loadingRequestId = null;
+		this.loadingAction = null;
+	}
 }
