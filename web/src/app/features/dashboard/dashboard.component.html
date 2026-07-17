@@ -1,7 +1,7 @@
 <header class="topbar">
-  <div class="brand">
-    <strong>FlowTrack</strong>
-  </div>
+	<div class="brand">
+		<strong>FlowTrack</strong>
+	</div>
 	<nav class="top-links" aria-label="Account menu">
 		<span class="user-name">{{ user()?.name }}</span>
 		<div class="user-menu">
@@ -101,7 +101,9 @@
 				</div>
 				<div class="workflow-list-controls">
 					<strong>{{ workflows().length }}</strong>
-					<label>Rows
+
+					<label class="rows-select">
+						<span>Rows</span>
 						<select [value]="workflowPageSize()" (change)="setWorkflowPageSize($any($event.target).value)">
 							@for (size of workflowPageSizes; track size) {
 							<option [value]="size">{{ size === 0 ? 'All' : size }}</option>
@@ -126,18 +128,22 @@
 						</div>
 						<div class="workflow-actions">
 							@if (workflow.status === 'Active') {
-							<button type="button" class="secondary compact" (click)="openDeactivateWorkflow(workflow)">Deactivate</button>
+							<button type="button" class="deactivate-button compact"
+								(click)="openDeactivateWorkflow(workflow)">Deactivate</button>
 							} @else {
-							<button type="button" class="compact" (click)="setWorkflowStatus(workflow, 'Active')">Activate</button>
+							<button type="button" class="compact"
+								(click)="setWorkflowStatus(workflow, 'Active')">Activate</button>
 							}
-							<button type="button" class="secondary compact" (click)="openWorkflowHistory(workflow)">History</button>
+							<button type="button" class="secondary compact"
+								(click)="openWorkflowHistory(workflow)">History</button>
 						</div>
 					</div>
 
 					<div class="workflow-card-details">
 						<div class="workflow-detail">
 							<span>Status permission</span>
-							<strong>{{ workflow.status === 'Active' ? 'Available for new requests' : 'Hidden from new requests' }}</strong>
+							<strong>{{ workflow.status === 'Active' ? 'Available for new requests' : 'Hidden from new
+								requests' }}</strong>
 						</div>
 						<div class="workflow-detail">
 							<span>Created</span>
@@ -162,7 +168,8 @@
 			<div class="workflow-pagination">
 				<span>Showing {{ workflowPageStart() }}-{{ workflowPageEnd() }} of {{ workflows().length }}</span>
 				<div class="page-actions">
-					<button type="button" class="secondary compact" [disabled]="workflowPage() === 1 || workflowPageSize() === 0"
+					<button type="button" class="secondary compact"
+						[disabled]="workflowPage() === 1 || workflowPageSize() === 0"
 						(click)="previousWorkflowPage()">Previous</button>
 					<span>Page {{ workflowPage() }} of {{ totalWorkflowPages() }}</span>
 					<button type="button" class="secondary compact"

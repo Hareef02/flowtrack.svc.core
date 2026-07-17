@@ -31,22 +31,22 @@
 }
 
 .avatar-button {
-  background: #e2e8f0;
-  border-radius: 50%;
-  border: 1px solid #cbd5e1;
-  color: #475569;
-  height: 46px;
-  min-height: 46px;
-  overflow: hidden;
-  padding: 0;
-  width: 46px;
+	background: #e2e8f0;
+	border-radius: 50%;
+	border: 1px solid #cbd5e1;
+	color: #475569;
+	height: 46px;
+	min-height: 46px;
+	overflow: hidden;
+	padding: 0;
+	width: 46px;
 }
 
 .avatar-button img {
-  display: block;
-  height: 100%;
-  object-fit: cover;
-  width: 100%;
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
 }
 
 .avatar-button span {
@@ -252,7 +252,33 @@ h1 {
 .workflow-list-controls {
 	align-items: center;
 	display: flex;
-	gap: 12px;
+	gap: 16px;
+}
+
+.workflow-list-controls strong {
+	width: 48px;
+	height: 48px;
+	border-radius: 50%;
+	background: #eef3f9;
+	display: grid;
+	place-items: center;
+	font-size: 24px;
+	font-weight: 700;
+}
+
+.rows-select {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	white-space: nowrap;
+}
+
+.rows-select span {
+	font-weight: 600;
+}
+
+.rows-select select {
+	width: 90px;
 }
 
 .workflow-list-head h2,
@@ -348,7 +374,7 @@ h1 {
 }
 
 .workflow-detail span,
-.workflow-step-list > span {
+.workflow-step-list>span {
 	color: var(--muted);
 	font-size: 12px;
 	font-weight: 900;
@@ -406,7 +432,7 @@ h1 {
 	gap: 10px;
 }
 
-.page-actions > span {
+.page-actions>span {
 	background: #eef3f8;
 	border-radius: 6px;
 	color: var(--ink);
@@ -530,6 +556,7 @@ h1 {
 }
 
 @media (max-width: 760px) {
+
 	.workflow-card-main,
 	.workflow-card-details {
 		grid-template-columns: 1fr;
@@ -583,4 +610,14 @@ h1 {
 	.modal-actions button {
 		flex: 1 1 140px;
 	}
+}
+
+.deactivate-button {
+	background: #f59e0b;
+	color: #fff;
+	border: none;
+}
+
+.deactivate-button:hover {
+	background: #d97706;
 }
